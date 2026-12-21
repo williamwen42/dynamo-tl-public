@@ -1,0 +1,29 @@
+{
+  "_note": "Per-doc pytorch commit each KB deep-dive was last verified against. bin/check-drift.sh diffs cited files since these SHAs.",
+  "pytorch_head_at_init": "681a7cf32b9e036f0257d39ef57b554bd19850b6",
+  "docs": {
+    "00-overview.md": "02e6de11a4fc55918df9a94a74a5cbb59602eb1b",
+    "10-invariants.md": "e63b330cbcbcc136d3aab1895a183579dbb80dde",
+    "20-subsystems/backends.md": "534e665c7721011e3531fccd81cbca4e1ba9381d",
+    "20-subsystems/bytecode.md": "cdd7ea50a93d74bdfd5fe06f1402244cc0532366",
+    "20-subsystems/compiled-autograd.md": "fc56722758dc93040ba7cba7d6d139fd79dc1ef7",
+    "20-subsystems/decorators.md": "1f91f6870d42a651b382acfbe61b3347545017ea",
+    "20-subsystems/dynamic-shapes.md": "daaf728abc30a843dddd8a9ed2e44dac38a4c793",
+    "20-subsystems/export.md": "9a3eac3b8ffba6e54e61df7ebecfb0afcc5e5a74",
+    "20-subsystems/graph-breaks.md": "52daaec20b72e7d61fe92bca721fbac3490d682a",
+    "20-subsystems/graph-dedup.md": "ab41098008a92d566abd33011e4520c051cd10ce",
+    "20-subsystems/guards.md": "08d35fd2ce55cba65511a72e90103a62808ec5e6",
+    "20-subsystems/higher-order-ops.md": "4eccf1082c54c787d41eaafc1c77ca014707a1a1",
+    "20-subsystems/output-graph.md": "0398ae1ef13f587e49d96aece24d334d88f562a7",
+    "20-subsystems/package-precompile.md": "5e46c2b9073b0d7858f2f31d435001ea845fac63",
+    "20-subsystems/pgo.md": "f7129586a84b076ac6ce45b2ba03c2e253e20d6b",
+    "20-subsystems/polyfills.md": "718872b8c82659b10da397ea81a557215fad3606",
+    "20-subsystems/recompilation.md": "e04a100be42eea5abfb4f8904bf56d75b9fc8cb4",
+    "20-subsystems/repro-minifier.md": "e52fd8ff9759e1c4bea7adcf63ca22717fe5e8df",
+    "20-subsystems/side-effects.md": "b2a46eff233ae0781eb7e8f8d9d3153407cafa5a",
+    "20-subsystems/symbolic-convert.md": "a0d6ded4d612afc4e65730f68e58eefd29696db0",
+    "20-subsystems/trace-rules.md": "b30d843b006f9185f37fe9ddb4deb2853d5d4f87",
+    "20-subsystems/variables.md": "27d725bfca8d4dd09ff7d4743a723e14cfcc90da",
+    "20-subsystems/autograd-support-boundaries.md": "06a8b81366fe06413dac3532e6aff3c6f194a1ba"
+  }
+}

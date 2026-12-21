@@ -1,0 +1,18 @@
+{
+  "name": "dynamo-tl",
+  "owner": {
+    "name": "William Wen"
+  },
+  "metadata": {
+    "description": "TorchDynamo tech-lead plugin",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "dynamo-tl",
+      "version": "0.1.0",
+      "description": "TorchDynamo tech-lead: file-backed knowledge base plus dynamo-tl/impl/review/verify subagents and ask/fix/review-pr commands.",
+      "source": "./"
+    }
+  ]
+}

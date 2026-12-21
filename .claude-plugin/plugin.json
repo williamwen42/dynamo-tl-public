@@ -1,0 +1,36 @@
+{
+  "name": "dynamo-tl",
+  "version": "0.1.0",
+  "description": "TorchDynamo tech-lead: file-backed knowledge base plus dynamo-tl/impl/review/verify subagents and commands: ask, fix, review-pr.",
+  "author": {
+    "name": "William Wen"
+  },
+  "keywords": [
+    "dynamo",
+    "torch-compile",
+    "pytorch",
+    "tech-lead"
+  ],
+  "agents": [
+    "./agents/dynamo-tl.md",
+    "./agents/dynamo-impl.md",
+    "./agents/dynamo-review.md",
+    "./agents/dynamo-verify.md"
+  ],
+  "commands": [
+    "./commands/"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/bin/seed.sh 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

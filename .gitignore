@@ -1,0 +1,12 @@
+# Machine-local config (PYTORCH_REPO); seeded from config.template.env.
+config.env
+
+# Personal workflow and presentation preferences.
+preferences.local.md
+
+# Per-PR review outcomes (commands/review-pr.md step 10); machine-local state.
+review-ledger/
+
+# OS / editor cruft
+.DS_Store
+*.swp
