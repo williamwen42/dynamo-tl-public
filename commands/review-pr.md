@@ -551,6 +551,12 @@ routed, and the evidence budget.
    review-quality test can be written, keep
    investigating reachability or question whether the production branch is needed;
    do not surface a bare coverage request. The `path:line` anchor stays mandatory.
+   When an interactive review of the user's own change finds work to do,
+   point them to `/dynamo-tl:fix` to implement the fixes, test them and get a
+   fresh independent review of the resulting diff. If they make the edits
+   themselves, point them to `/dynamo-tl:review-pr` on the updated PR or
+   working diff. Keep this guidance in the local report, outside FIX-GATE
+   and GitHub drafts.
    END the report with a
    single standalone final verdict line as the LAST thing (nothing after it):
    `VERDICT: Approve` / `VERDICT: Request Changes` / `VERDICT: Needs Discussion`

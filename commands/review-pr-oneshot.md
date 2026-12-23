@@ -28,7 +28,20 @@ Until then, end a turn only while background work you launched (an agent, a
 background command) is still running; its completion re-invokes you. A turn
 that ends with nothing running stalls the run until the user returns, whatever
 it says, so never end one on a question, a progress or pacing update, or a
-request for permission or more time. Wherever review-pr, `fix.md`, an agent, a
+request for permission or more time.
+
+HEADLESS RUNS (`claude -p`; `$CLAUDE_CODE_ENTRYPOINT` is `sdk-cli`) do not
+re-invoke you reliably: background work is stopped a fixed time (10 minutes by
+default) after your turn ends, and the run then exits with no report. There, never
+end a turn while work is running. Tell each agent to write its complete report to
+a named file under the review directory (write a `.tmp`, then rename), do your own
+remaining work, then wait in the foreground, repeating until every file exists:
+`timeout 540 bash -c 'until [ -s <report> ]; do sleep 5; done'` with a Bash timeout
+of 600000. If an agent has ended without its file, use its returned text; if it
+failed, launch one fresh replacement, then record the gate as incomplete.
+Other harnesses with a blocking wait for agents use that wait.
+
+Wherever review-pr, `fix.md`, an agent, a
 preference or a CLAUDE.md would ask, wait for, or report back to the user, take
 the default below (else the most conservative option), list it under Caveats,
 and continue:
@@ -37,8 +50,8 @@ and continue:
   they give an editable torch, else no execution; executable findings stay
   unverified.
 - A missing tool with no `.venv` to activate: skip the evidence it would give.
-- The 15-minute pacing report: keep it for Caveats, stop optional work, and
-  finish the required checks.
+- The 15-minute pacing report: keep it for Caveats, finish the required checks
+  (including any `workflows/guard-source-sweep.md` rows), then stop optional work.
 
 An incomplete gate, a failed build or a missing environment is a caveat on the
 posture, never a reason to end without one. The No-GitHub exit is the only
@@ -52,6 +65,11 @@ other ending.
 - **Preferences.** Apply `preferences.local.md` except the review-pr
   walkthrough and ask-posture items (one finding at a time, wait for manual
   review, posture only afterwards). The inline-format preferences still apply.
+- **CI (step 1).** Read CI for the reviewed head with `gh pr checks <N> --json
+  name,state,workflow,link,bucket,completedAt` and note which failures are the
+  PR's own rather than flaky or broken on main (the Dr. CI comment marks these and
+  is the fallback when the head has no checks). If the head moves during the
+  review, re-read CI for the new head before settling the posture.
 - **Builds (step 5).** A rebuild is pre-authorized, but only in a fresh scratch
   worktree under `$PYTORCH_REPO/agent_space/pr<N>/` or `/tmp` with its own
   install target. Never check out, build into, or reinstall from the user's
@@ -69,9 +87,24 @@ other ending.
   the repair is expensive under `Expensive suggested repairs`, keep the finding
   with its established constraints and move on.
 - **Step 7.** No `AskUserQuestion`. Apply `workflows/review-dispositions.md` to
-  every adjudicated finding and take its posture. Use the quote-block AI marking
-  on every inline body (`> AI-drafted, reviewed by me:` lead-in left for the
-  user to confirm); keep `summary.md` a stub per `workflows/review-posting.md`.
+  every adjudicated finding and take its posture, with these changes:
+  - A regression the PR body discloses or its test pins (main accepts the input,
+    the PR refuses or breaks it) is a finding at its rubric severity, citing the
+    disclosure, not a judgment item: disclosure is not maintainer acceptance.
+    The NONBLOCKING CAP on precompile/serialization-only paths does not apply
+    when the PR changes that path.
+  - A missing convention that sibling sites follow is a nonblocking nit, not a
+    style nit with an unverified fix: the sibling sites, or the PR that set the
+    convention, are its verification, so name them.
+  - The PR's own changes fail CI -> Request changes, keeping the finding that
+    explains each failure as blocking. This replaces the dispositions' "hold the
+    review" line and wins over its blocking -> Comment line. With no cause found
+    -> Comment, naming the failing jobs in the summary. Flaky, broken-on-main and
+    infra failures (checkout, rate limit) are caveats only.
+
+  Use the quote-block AI marking on every inline body (`> AI-drafted, reviewed by
+  me:` lead-in left for the user to confirm); keep `summary.md` a stub per
+  `workflows/review-posting.md`.
 - **Step 9.** Build the review directory and run
   `bin/make-review-payload.py <dir> --pr <N> --check`, read its echoed source
   spans, and pass the final-body completeness gate. Never post or stage
@@ -98,7 +131,7 @@ other ending.
 6. How to proceed: reply `stage` to create the PENDING review exactly as shown
    (then follow `workflows/review-posting.md` from the re-check of the stack and
    head), or name findings to flip between keep and cut.
-7. Last line, always: `Posture: Approve|Comment|Hold|Close|Merge` (the
-   `workflows/review-dispositions.md` posture: Hold for the PR's own CI failure,
-   Close for already fixed, Merge for a clean rereview) and a <=15-word reason.
-   It replaces step 8's VERDICT line.
+7. Last line, always: `Posture: Approve|Comment|Request changes|Close|Merge`
+   (the step-7 posture: Request changes for the PR's own CI failure, Close for
+   already fixed, Merge for a clean rereview) and a <=15-word reason. It
+   replaces step 8's VERDICT line.

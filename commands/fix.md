@@ -163,7 +163,9 @@ design checkpoint in its prompt:
    and fewer touched subsystems; two narrow sites can be better than widening a
    global protocol when the runtime genuinely has two representations. If a
    targeted Python fix grows into new serialization or several subsystems, STOP
-   and challenge the design before continuing.
+   and challenge the design before continuing. Apply `workflows/fix-shape.md` to
+   the chosen candidate: name the existing construct each new one was checked
+   against, and state the root cause without the repro's type, op or name.
 5. **Issue-derived test matrix.** Start with the original user-visible repro,
    then add only axes that exercise distinct implementations or failure modes.
    Separate adjacent bugs that depend on a different assumption into follow-ups;
@@ -227,6 +229,11 @@ c. **Decide.** The review is CLEAN iff the canonical gate returns
    `dynamo-review` approval does not close the gate). If clean -> loop DONE, go
    to Finish. Otherwise feed only the blocking findings back into (a); report
    nonblocking ones in Finish, do not implement them in the loop.
+   Before a third or later round, reread the ACCUMULATED diff yourself for
+   "Fixes on fixes" in `workflows/fix-shape.md`; delta reviewers do not see it.
+   If review-driven code outweighs the original fix, return to step 2.5 with what
+   was learned and pick a simpler or narrower candidate. A redesign gets a full
+   gate and still counts against the round limit.
 
 Termination: stop when a review round comes back clean, OR at the resolved round
 limit, OR on NON-CONVERGENCE: two consecutive rounds that each block on a new

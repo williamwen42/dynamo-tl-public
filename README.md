@@ -28,12 +28,20 @@ Three slash commands, namespaced `/dynamo-tl:<name>`:
   concrete metric -> review (`dynamo-review`), iterating impl<->review until a review
   is clean. Leaves the change **STAGED** - never auto-commits or pushes.
 
+To address findings on your own PR, use `/dynamo-tl:fix` with the findings.
+It tests the changes and runs a fresh independent review after each round.
+If you edit the code yourself, run `/dynamo-tl:review-pr` on the revised PR
+or working diff.
+
 For automated review agents only, `/dynamo-tl:review-pr-oneshot <PR # / URL>`
 runs the same review end to end with no stops: it applies the default dispositions
 without asking and ends with one report plus a validated, unposted review payload.
 It is not recommended for interactive use; people should run `/dynamo-tl:review-pr`.
+Launchers using `claude -p` should set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`:
+by default it stops background subagents 10 minutes after the last turn, which can
+end a review with no report.
 
-Under the hood these spawn four subagents - `dynamo-tl` (orchestrator),
+These commands use four internal subagents - `dynamo-tl` (orchestrator),
 `dynamo-impl` (implementer), `dynamo-review` (reviewer), `dynamo-verify` (runs a
 repro to confirm/refute a behavioral finding) - all KB-preloaded.
 
@@ -61,10 +69,12 @@ repro to confirm/refute a behavioral finding) - all KB-preloaded.
     review-pr.md           /dynamo-tl:review-pr - pr-review rubric + KB Dynamo invariants
     review-pr-oneshot.md   /dynamo-tl:review-pr-oneshot - review-pr with no stops, for automated review agents only
   workflows/             <- review-pr sub-steps loaded only when needed
+    fix-shape.md           is a change too complicated or too specific? (review and fix)
     review-gates.md        FIX-GATE rounds, delta gates, suggested-patch routing
     review-posting.md      step 9: render and post a PENDING GitHub review payload
     review-dispositions.md step 7: default keep/cut per finding class, and posture
     probe-evidence.md      what closes a behavioral coverage row; the VT/source gate
+    guard-source-sweep.md  consumers to probe when a change adds a guard or source
   kb/                    <- the knowledge base (the agent's long-term memory)
     INDEX.md               read first; keeps re-reads cheap
     00-overview.md         architecture + entry points

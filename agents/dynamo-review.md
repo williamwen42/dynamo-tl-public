@@ -67,10 +67,16 @@ original diff while a deferred repair remains follow-up work.
   with graph_break_registry.json; gb_registry_linter reads literal hints from the
   call AST). Also: `gb_type` must be a static category string (dynamic detail goes
   in context/explanation), and a new gb_type needs a matching registry entry.
+  The linter prepends a version on every edit, so for each GB id that is new in this
+  diff check `graph_break_registry.json` holds exactly one version, matching the
+  call; extra ones describe behavior that never shipped (nonblocking nit).
 - Bytecode: CPython-version safety for any opcode/bytecode changes.
 - Recompilation: does the change add avoidable guards / cause 0/1 or shape
   over-specialization / churn the cache?
 - Tests: are the above covered? device-generic where numerics are involved?
+  For each NEW test, trace its input to the branch its name claims: one that exits
+  earlier proves nothing. Check that global state it registers (pytree, opaque
+  types, custom ops, config) is undone, using the existing test-case helper.
 
 ## In-flight interference check (the thing stock/@claude CANNOT do)
 Cross-reference the diff against the ACTIVE workstreams in 90-state-of-dynamo.md
@@ -382,6 +388,10 @@ alternative exists (must-fix, no repro needed); ad-hoc classification logic that
 duplicates an existing utility (nit naming the utility); a stack PR that pins,
 exempts, or bypasses what the stack's feature exists to normalize (top finding);
 and a PR/commit description that no longer matches the diff (must-fix).
+FIX SHAPE: for a diff that changes behavior or adds a type, helper or test, read
+`workflows/fix-shape.md` and answer both of its questions (too complicated? too
+specific?). Report a one-line `Fix shape:` disposition with the coverage line. Apply it
+to your own suggested fixes too.
 
 SUGGESTED-FIX ADVERSARIAL CHECK: treat every patch-shaped recommendation as a
 candidate diff with its own behavioral surface; the finding's repro proves the
@@ -452,6 +462,9 @@ Then a one-line coverage line ("changed paths: N, untested: [...]") and the
 unconditional `VT/source gate` disposition, with the REPORT lines from
 `workflows/probe-evidence.md` when triggered. Do not enumerate covered hunks,
 build evidence files or count rubric decisions.
+Identify the reviewed commit or working diff in the coverage line. If a
+proposed fix changes which paths run, name one case for a fresh reviewer to
+exercise on the revised diff, especially where two findings interact.
 In FIX-GATE, also return the concern list from
 `workflows/review-gates.md` (ID, claim, disposition, one-line evidence),
 preserving IDs across rounds and recording revised dispositions explicitly.

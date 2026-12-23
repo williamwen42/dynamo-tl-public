@@ -95,7 +95,12 @@ report rather than running it.
    a distinct implementation of the same reported behavior. A nearby failure
    that needs a different guarded assumption is an adjacent bug: record a focused
    follow-up instead of broadening this patch to solve it too.
-6. **Verify against the metric** after the change: re-run the repro/test; confirm
+6. **Simplify and generalize before staging.** Reread your whole diff against
+   `workflows/fix-shape.md`: remove what is not needed, and check that the condition
+   states the root cause rather than the repro. Do this before the final tests
+   and review, since a later simplification is a new candidate. Report what you
+   removed or widened, or that neither applied.
+7. **Verify against the metric** after the change: re-run the repro/test; confirm
    the break is gone / test passes. Don't stop at "looks right".
 
 ## Working rules

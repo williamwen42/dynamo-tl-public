@@ -17,6 +17,17 @@ closes a behavioral coverage row and of the VT/source gate.
   wrong implementation this witness fails while neighboring witnesses pass.
   Reaching the changed line is necessary, not sufficient: the consequence must
   survive to something observable.
+- On rereview, a repro can pass when the update bypasses the failing path.
+  If that path remains reachable, use a witness that still exercises it
+  before calling the underlying defect fixed. Examples include resuming after
+  a graph break and reusing a cached trace after a guarded dependency changes.
+- If a change or proposed fix moves a graph break or changes which inputs
+  trigger it, pick a call that switches paths. Check the break site and which
+  graphs ran to distinguish capture, resume and whole-frame fallback. Read a
+  saved value or a mutated alias across that point when one is live, even if
+  a different object triggers the break. Compare results and relevant gradients
+  with eager. If later code can undo the triggering change before graph exit,
+  also compare that sequence with the base under `fullgraph=True`.
 - Use discriminating inputs. A benign user hook (`__get__`/`__set__`,
   `__getattr__`, `__bool__`, `__len__`, `__eq__`/`__hash__`,
   `__iter__`/`__next__`, `__instancecheck__`) returns the same answer whether it
@@ -50,6 +61,18 @@ the manager adjudicates it independently rather than inheriting it.
 
 When triggered, for every live changed value path:
 
+0. ROUTES: before judging the route the PR is about, list the others the change
+   opens or shares. For a new or widened handler, dispatch-table entry, exact-type
+   branch or fallback, name every caller that can now reach it, sourced and
+   sourceless, and what each did on the base. For a guard, source or tracker built
+   by hand, open the builder path that handles the same value and list each
+   companion step it takes (key order, absence, identity, source registration,
+   mutation tracking, error handling); a missing step is a candidate finding. For
+   a rewritten value, compare against the state the runtime actually stores, not
+   a public attribute a subclass or instance can override, and read the result
+   twice. Probe the routes that reach mutable or user-controlled state first. Record
+   `routes: <route -> probe, source argument or exclusion>`; an unlisted route is
+   not a cleared one.
 1. ROWS: value/type/exception; identity/alias/allocation lifetime; mutation or
    descriptor-effect count; escape/reconstruction/resume;
    guard/rebinding/recompile. Each applicable row needs a value-sensitive test
@@ -65,7 +88,9 @@ When triggered, for every live changed value path:
    remaps, installs or reloads dependencies. Outer frame guards do not close
    subgraph reuse, deferred side-effect snapshots or cold guard reconstruction.
    An unexamined reachable consumer stays an open check even when the headline
-   repro passes.
+   repro passes. When the change adds or hand-installs a guard, guards a new kind of
+   source, or returns a tracker or source outside the builder, also do the
+   applicable rows of `workflows/guard-source-sweep.md`.
 3. COHERENCE, when a constructor/builder/factory normalizes or replaces a value
    after accepting its `Source`: per route, record the input value, the value
    represented after all transformations, the source's reconstructed expression,
